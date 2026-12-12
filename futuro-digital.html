@@ -1447,6 +1447,7 @@
 
                 function getRelBox(elem) {
                     if (!elem || elem.classList.contains('element-hidden') || elem.style.display === 'none') return null;
+                    if (!stageRect || !Number.isFinite(stageRect.width) || !Number.isFinite(stageRect.height) || stageRect.width <= 0 || stageRect.height <= 0) return null;
                     const r = elem.getBoundingClientRect();
                     return {
                         left: Math.max(0, ((r.left - stageRect.left) / stageRect.width) * 100) - margin,
@@ -1761,29 +1762,37 @@
                 const rect = slideStage.getBoundingClientRect();
                 const w = rect.width;
                 const h = rect.height;
+                if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) {
+                    waveAnimId = requestAnimationFrame(renderProceduralWaves);
+                    return;
+                }
 
                 waveCtx.clearRect(0, 0, w, h);
 
                 const palette = wavePalettes[currentTheme] || wavePalettes['default'];
-                const offX = (wavePosX / 100) * w;
-                const offY = (wavePosY / 100) * h;
+                const safeAmp = Number.isFinite(waveAmplitude) ? waveAmplitude : 1.0;
+                const safeSpd = Number.isFinite(waveSpeed) ? waveSpeed : 0.4;
+                const safePosX = Number.isFinite(wavePosX) ? wavePosX : 0;
+                const safePosY = Number.isFinite(wavePosY) ? wavePosY : 0;
+                const offX = (safePosX / 100) * w;
+                const offY = (safePosY / 100) * h;
 
                 if (currentWaveModel === 1) {
                     // MODELO 1: Inversão Simétrica no Rodapé (Parte do Canto Lateral Esquerdo e fecha suavemente na Base/Rodapé)
-                    drawWaveToFooter(palette.c1, 0.60 * w, 0.55 * h, 38 * waveAmplitude, 0.012, 0.016 * waveSpeed, 0, w, h, offX, offY);
-                    drawWaveToFooter(palette.c2, 0.54 * w, 0.45 * h, 30 * waveAmplitude, 0.015, 0.022 * waveSpeed, 1.5, w, h, offX, offY);
-                    drawWaveToFooter(palette.c3, 0.45 * w, 0.48 * h, 24 * waveAmplitude, 0.018, 0.028 * waveSpeed, 3.0, w, h, offX, offY);
+                    drawWaveToFooter(palette.c1, 0.60 * w, 0.55 * h, 38 * safeAmp, 0.012, 0.016 * safeSpd, 0, w, h, offX, offY);
+                    drawWaveToFooter(palette.c2, 0.54 * w, 0.45 * h, 30 * safeAmp, 0.015, 0.022 * safeSpd, 1.5, w, h, offX, offY);
+                    drawWaveToFooter(palette.c3, 0.45 * w, 0.48 * h, 24 * safeAmp, 0.018, 0.028 * safeSpd, 3.0, w, h, offX, offY);
                 } else if (currentWaveModel === 2) {
                     // MODELO 2: Fita Fluida Orgânica que parte da Base (y = h), ondula suavemente e regressa à Base (y = h)
-                    drawRibbonWave(palette.c1, 0.68 * w, 68 * waveAmplitude, 0.010, 0.018 * waveSpeed, 0, w, h, offX, offY);
-                    drawRibbonWave(palette.c2, 0.58 * w, 56 * waveAmplitude, 0.013, 0.024 * waveSpeed, 1.8, w, h, offX, offY);
-                    drawRibbonWave(palette.c3, 0.48 * w, 44 * waveAmplitude, 0.016, 0.028 * waveSpeed, 3.2, w, h, offX, offY);
+                    drawRibbonWave(palette.c1, 0.68 * w, 68 * safeAmp, 0.010, 0.018 * safeSpd, 0, w, h, offX, offY);
+                    drawRibbonWave(palette.c2, 0.58 * w, 56 * safeAmp, 0.013, 0.024 * safeSpd, 1.8, w, h, offX, offY);
+                    drawRibbonWave(palette.c3, 0.48 * w, 44 * safeAmp, 0.016, 0.028 * safeSpd, 3.2, w, h, offX, offY);
                 } else if (currentWaveModel === 3) {
                     // MODELO 3: Curva Geométrica Ascendente Contínua com Posição Base Y + 14.5%
                     const offY3 = offY + (0.145 * h);
-                    drawBaseCurveWave(palette.c1, 0.65 * w, 0.48 * h, 42 * waveAmplitude, 0.010, 0.018 * waveSpeed, 0, w, h, offX, offY3);
-                    drawBaseCurveWave(palette.c2, 0.55 * w, 0.40 * h, 34 * waveAmplitude, 0.013, 0.024 * waveSpeed, 1.8, w, h, offX, offY3);
-                    drawBaseCurveWave(palette.c3, 0.46 * w, 0.32 * h, 26 * waveAmplitude, 0.016, 0.028 * waveSpeed, 3.2, w, h, offX, offY3);
+                    drawBaseCurveWave(palette.c1, 0.65 * w, 0.48 * h, 42 * safeAmp, 0.010, 0.018 * safeSpd, 0, w, h, offX, offY3);
+                    drawBaseCurveWave(palette.c2, 0.55 * w, 0.40 * h, 34 * safeAmp, 0.013, 0.024 * safeSpd, 1.8, w, h, offX, offY3);
+                    drawBaseCurveWave(palette.c3, 0.46 * w, 0.32 * h, 26 * safeAmp, 0.016, 0.028 * safeSpd, 3.2, w, h, offX, offY3);
                 }
 
                 waveTime += waveDirection;
@@ -1973,9 +1982,20 @@
             });
 
             // --- IMAGEM URL ---
+            function isSafeImageUrl(url) {
+                if (!url || typeof url !== 'string') return false;
+                const trimmed = url.trim();
+                if (!trimmed) return false;
+                const lower = trimmed.replace(/[\u0000-\u001F\s]+/g, '').toLowerCase();
+                if (lower.startsWith('https://') || lower.startsWith('http://')) return true;
+                if (/^data:image\/(png|jpeg|jpg|gif|webp|avif);base64,/i.test(trimmed)) return true;
+                if (lower.includes(':')) return false;
+                return true;
+            }
+
             inputImgUrl.addEventListener('input', (e) => {
                 const url = e.target.value.trim();
-                if (url && teamImgElem) {
+                if (url && teamImgElem && isSafeImageUrl(url)) {
                     teamImgElem.src = url;
                 }
             });
@@ -2187,6 +2207,7 @@
             // --- PARALLAX SUAVE DAS PARTÍCULAS ---
             document.addEventListener('mousemove', function (e) {
                 if (elCircles.classList.contains('element-hidden') || particleElements.length === 0) return;
+                if (!window.innerWidth || !window.innerHeight) return;
                 const mouseX = e.clientX / window.innerWidth;
                 const mouseY = e.clientY / window.innerHeight;
 

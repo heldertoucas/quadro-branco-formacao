@@ -3178,15 +3178,50 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
             loadSession() {
                 try {
                     const sc = localStorage.getItem('qb_session_scores');
-                    if (sc) state.scores = JSON.parse(sc);
-                    const qu = localStorage.getItem('qb_session_queue');
-                    if (qu) state.queue = JSON.parse(qu);
-                    const hi = localStorage.getItem('qb_session_history');
-                    if (hi) state.history = JSON.parse(hi);
-                    const hIdx = localStorage.getItem('qb_session_hindex');
-                    if (hIdx !== null) state.historyIndex = parseInt(hIdx, 10);
+                    if (sc) {
+                        const parsed = JSON.parse(sc);
+                        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                            const cleanScores = {};
+                            for (const [k, v] of Object.entries(parsed)) {
+                                cleanScores[k] = (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? v : 0;
+                            }
+                            state.scores = cleanScores;
+                        }
+                    }
                 } catch (e) {
-                    console.warn("Erro ao carregar sessão local:", e);
+                    console.warn("Erro ao carregar placar local:", e);
+                }
+                try {
+                    const qu = localStorage.getItem('qb_session_queue');
+                    if (qu) {
+                        const parsed = JSON.parse(qu);
+                        if (Array.isArray(parsed)) state.queue = parsed.filter(item => typeof item === 'string');
+                    }
+                } catch (e) {
+                    console.warn("Erro ao carregar fila local:", e);
+                }
+                try {
+                    const hi = localStorage.getItem('qb_session_history');
+                    if (hi) {
+                        const parsed = JSON.parse(hi);
+                        if (Array.isArray(parsed)) state.history = parsed.filter(item => typeof item === 'string');
+                    }
+                } catch (e) {
+                    console.warn("Erro ao carregar histórico local:", e);
+                }
+                try {
+                    const hIdx = localStorage.getItem('qb_session_hindex');
+                    if (hIdx !== null) {
+                        const parsedIdx = parseInt(hIdx, 10);
+                        if (Number.isFinite(parsedIdx)) {
+                            const maxIdx = state.history.length - 1;
+                            state.historyIndex = maxIdx < 0 ? -1 : Math.max(0, Math.min(parsedIdx, maxIdx));
+                        } else {
+                            state.historyIndex = state.history.length - 1;
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Erro ao carregar índice de histórico local:", e);
                 }
             },
 
@@ -3228,6 +3263,16 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
         /*******************************************************
          * SAFE DOM SANITIZER (XSS Firewall)
          *******************************************************/
+        function escapeHtml(input) {
+            if (input === null || input === undefined) return '';
+            return String(input)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function safeSanitize(input) {
             if (!input || typeof input !== 'string') return '';
             try {
@@ -3251,7 +3296,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                                 if (name.startsWith('on') || name === 'src' || name === 'href') {
                                     child.removeAttribute(attr.name);
                                 } else if (name === 'style') {
-                                    const safeStyle = attr.value.replace(/expression|javascript|url|behavior/gi, '');
+                                    const safeStyle = attr.value.replace(/expression|javascript|vbscript|data:|@import|url|behavior/gi, '');
                                     child.setAttribute('style', safeStyle);
                                 } else if (name !== 'class' && name !== 'style') {
                                     child.removeAttribute(attr.name);
@@ -3789,9 +3834,10 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
             updateOpticalScaling(charCount) {
                 // Decay curve: Scale factor decreases as length increases
                 // Max scale is 1.0 (for short texts), Min scale is ~0.35
+                const safeCount = (typeof charCount === 'number' && !Number.isNaN(charCount) && charCount > 0) ? charCount : 0;
                 let factor = 1.0;
-                if (charCount > 15) {
-                    factor = Math.max(0.35, 1.0 - ((charCount - 15) * 0.005));
+                if (safeCount > 15) {
+                    factor = Math.max(0.35, 1.0 - ((safeCount - 15) * 0.005));
                 }
 
                 // Weight Scaling: 1.0 factor -> 900 weight, 0.35 factor -> 500 weight
@@ -4044,7 +4090,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                             <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
                         </svg>
                         <div class="victory-title">Vitória!</div>
-                        ${winnerLabel ? `<div class="victory-winner-badge">${winnerLabel}</div>` : ''}
+                        ${winnerLabel ? `<div class="victory-winner-badge">${escapeHtml(winnerLabel)}</div>` : ''}
                     </div>
                 `;
                 overlay.appendChild(victory);
@@ -4242,7 +4288,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                         ui.els.qrContainer.style.display = 'block';
                         ui.els.qrWrapper.innerHTML = `
                             <div style="font-size:1.2rem; margin-bottom:1.5rem; color:var(--accent-color); font-weight:600; text-align:center; max-width:400px; word-break:break-all;">
-                                ${data}
+                                ${escapeHtml(data)}
                             </div>
                         `;
                         const canvas = document.createElement('canvas');
@@ -4313,10 +4359,12 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                     ui.updateProjectorClockVisibility();
                 },
                 start(min) {
+                    if (typeof min !== 'number' || !Number.isFinite(min) || min <= 0) return;
                     this.stop(false);
                     ui.dismissWelcomeIfPresent();
                     ui.updateProjectorClockVisibility();
-                    let time = min * 60;
+                    let time = Math.round(min * 60);
+                    if (time <= 0) return;
                     const el = document.getElementById('timer-overlay');
                     el.style.display = document.body.classList.contains('projector-mode') ? 'flex' : 'block';
                     el.style.color = '';
@@ -4463,7 +4511,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                     const defaultText = (this.lastNames && this.lastNames.length > 0) ? this.lastNames.join(', ') : '';
                     const text = await modal.show({
                         title: 'Sorteio Aleatório',
-                        html: `<textarea class="modal-input" placeholder="Nomes separados por vírgula" rows="4">${defaultText}</textarea>`
+                        html: `<textarea class="modal-input" placeholder="Nomes separados por vírgula" rows="4">${escapeHtml(defaultText)}</textarea>`
                     });
                     if (text) {
                         const parsed = text.split(',').map(s => s.trim()).filter(Boolean);
@@ -4620,7 +4668,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                                     <div class="poll-bar-fill" id="poll-bar-${i}"></div>
                                 </div>
                                 <div class="poll-footer">
-                                    <div class="poll-label" title="${label}">${label}</div>
+                                    <div class="poll-label" title="${escapeHtml(label)}">${escapeHtml(label)}</div>
                                     <div class="poll-btn-group">
                                         <button class="poll-btn" onclick="features.poll.update(${i}, 1)">+</button>
                                         <button class="poll-btn" onclick="features.poll.update(${i}, -1)">-</button>
@@ -4991,6 +5039,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                     }
                 },
                 start(e) {
+                    if (!e || !Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return;
                     this.isDrawing = true;
                     this.lastX = e.clientX;
                     this.lastY = e.clientY;
@@ -5003,6 +5052,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                 },
                 draw(e) {
                     if (!this.isDrawing) return;
+                    if (!e || !Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return;
                     const x = e.clientX;
                     const y = e.clientY;
 
@@ -5033,8 +5083,8 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                     if (!this.isDrawing) return;
                     this.isDrawing = false;
                     if (this.tool !== 'pen' && this.tool !== 'eraser') {
-                        const x = (e && e.clientX) ? e.clientX : this.lastX;
-                        const y = (e && e.clientY) ? e.clientY : this.lastY;
+                        const x = (e && typeof e.clientX === 'number' && Number.isFinite(e.clientX)) ? e.clientX : this.lastX;
+                        const y = (e && typeof e.clientY === 'number' && Number.isFinite(e.clientY)) ? e.clientY : this.lastY;
                         if (this.snapshot) {
                             this.ctx.putImageData(this.snapshot, 0, 0);
                             this.drawShape(this.tool, this.startX, this.startY, x, y);
@@ -5054,6 +5104,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                     }
                 },
                 drawShape(tool, x1, y1, x2, y2) {
+                    if (!Number.isFinite(x1) || !Number.isFinite(y1) || !Number.isFinite(x2) || !Number.isFinite(y2)) return;
                     this.ctx.beginPath();
                     if (tool === 'line') {
                         this.ctx.moveTo(x1, y1);
@@ -5358,6 +5409,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
             },
 
             handleBroadcast(data) {
+                if (!data || typeof data !== 'object' || !data.type) return;
                 const params = (typeof window !== 'undefined' && window.location && window.location.search) ? new URLSearchParams(window.location.search) : new URLSearchParams('');
                 const isProjector = params.get('mode') === 'projector';
 
@@ -5376,6 +5428,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
 
                 if (data.type === 'sync' && isProjector) {
                     const s = data.state;
+                    if (!s || typeof s !== 'object') return;
                     state.theme = s.theme;
                     state.brand = s.brand;
                     state.isSerif = s.isSerif;

@@ -31,9 +31,12 @@ const features = {
 
             case 'qr':
                 ui.els.qrContainer.style.display = 'block';
+                const safeQrCaption = String(data || '')
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
                 ui.els.qrWrapper.innerHTML = `
                     <div style="font-size:1.2rem; margin-bottom:1.5rem; color:var(--accent-color); font-weight:600; text-align:center; max-width:400px; word-break:break-all;">
-                        ${data}
+                        ${safeQrCaption}
                     </div>
                 `;
                 const canvas = document.createElement('canvas');
@@ -85,6 +88,7 @@ const features = {
         },
 
         start(seconds, isSync = false, isExtension = false) {
+            if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) return;
             if (isExtension && state.timerInterval) {
                 this.remaining += seconds;
                 this.duration += seconds;
@@ -107,12 +111,14 @@ const features = {
             el.classList.remove('hectic');
 
             const updateUI = () => {
-                const m = Math.floor(this.remaining / 60).toString().padStart(2, '0');
-                const s = (this.remaining % 60).toString().padStart(2, '0');
+                const safeRem = Math.max(0, this.remaining);
+                const m = Math.floor(safeRem / 60).toString().padStart(2, '0');
+                const s = (safeRem % 60).toString().padStart(2, '0');
                 display.innerText = `${m}:${s}`;
-                const offset = 502.65 - (this.remaining / this.duration * 502.65);
+                const ratio = this.duration > 0 ? (safeRem / this.duration) : 0;
+                const offset = 502.65 - (ratio * 502.65);
                 progress.style.strokeDashoffset = offset;
-                if (this.remaining <= 10 && this.remaining > 0) el.classList.add('hectic');
+                if (safeRem <= 10 && safeRem > 0) el.classList.add('hectic');
             };
 
             updateUI();
@@ -281,11 +287,14 @@ const features = {
             this.active = true;
             let html = '';
             options.forEach((label, i) => {
+                const safeLabel = String(label || '')
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
                 html += `
                     <div class="poll-item" id="poll-item-${i}">
                         <div class="poll-info">
                             <div class="poll-count" id="poll-count-${i}">${this.votes[i] || 0}</div>
-                            <div class="poll-label" title="${label}">${label}</div>
+                            <div class="poll-label" title="${safeLabel}">${safeLabel}</div>
                             <div class="poll-btn-group">
                                 <button class="poll-btn" onclick="features.poll.update(${i}, 1)">+</button>
                                 <button class="poll-btn" onclick="features.poll.update(${i}, -1)">-</button>
@@ -584,7 +593,7 @@ const features = {
         resize() {
             const canvas = document.getElementById('ink-canvas');
             const dpr = window.devicePixelRatio || 1;
-            const temp = this.ctx ? this.ctx.getImageData(0, 0, canvas.width, canvas.height) : null;
+            const temp = (this.ctx && canvas.width > 0 && canvas.height > 0) ? this.ctx.getImageData(0, 0, canvas.width, canvas.height) : null;
             canvas.width = window.innerWidth * dpr;
             canvas.height = window.innerHeight * dpr;
             canvas.style.width = window.innerWidth + 'px';
