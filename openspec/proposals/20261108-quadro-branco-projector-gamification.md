@@ -3,7 +3,7 @@
 - **ID**: `20261108-quadro-branco-projector-gamification`
 - **Data**: 2026-11-08
 - **Autor**: Antigravity (Pair Programming com Utilizador)
-- **Status**: Proposto / Em Revisão pelo AI Council
+- **Status**: Implementado (2026-11-08) — E2E & late-join sync adicionados (2026-12-13)
 - **Projeto**: `PRJ-0009` (Quadro Branco - Ferramentas de Apoio à Formação)
 - **Alvo**: `index.html` (Aplicação Web Autónoma Zero-Build)
 

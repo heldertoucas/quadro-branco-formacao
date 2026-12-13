@@ -3610,10 +3610,10 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                 // Projector Mode logic
                 if (params.get('mode') === 'projector') {
                     document.body.classList.add('projector-mode');
-                    // Request initial state
-                    setTimeout(() => {
-                        if (state.channel) state.channel.postMessage({ type: 'request_sync' });
-                    }, 500);
+                    // Late-join handshake: request full current state from trainer immediately
+                    if (state.channel) {
+                        state.channel.postMessage({ type: 'request_sync', timestamp: Date.now() });
+                    }
                 }
 
                 // Real-time clock for projector mode
@@ -5383,10 +5383,14 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                 const params = (typeof window !== 'undefined' && window.location && window.location.search) ? new URLSearchParams(window.location.search) : new URLSearchParams('');
                 if (params.get('mode') === 'projector') return; // Projector is slave display, never broadcasts master sync
                 if (!state.channel) return;
+                const timerEl = document.getElementById('timer-overlay');
+                const timerActive = !!state.timerInterval;
+                const timerText = (timerActive && timerEl) ? timerEl.innerText : '';
                 state.channel.postMessage({
                     type: 'sync',
                     state: {
                         view: state.view,
+                        mode: state.mode,
                         theme: state.theme,
                         brand: state.brand,
                         isSerif: state.isSerif,
@@ -5396,7 +5400,8 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                         history: state.history,
                         historyIndex: state.historyIndex,
                         scores: state.scores,
-                        timerActive: !!state.timerInterval,
+                        timerActive,
+                        timerText,
                         pollLabels: features.poll.labels,
                         pollVotes: features.poll.votes,
                         pollActive: features.poll.active,
@@ -5423,12 +5428,15 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                 }
 
                 if (data.type === 'request_sync' && !isProjector) {
+                    state.hasProjector = true;
+                    if (ui && ui.updateProjectorDependentControls) ui.updateProjectorDependentControls();
                     this.broadcastState();
                 }
 
                 if (data.type === 'sync' && isProjector) {
                     const s = data.state;
                     if (!s || typeof s !== 'object') return;
+                    if (s.mode) state.mode = s.mode;
                     state.theme = s.theme;
                     state.brand = s.brand;
                     state.isSerif = s.isSerif;
@@ -5438,6 +5446,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                     state.history = s.history;
                     state.historyIndex = s.historyIndex;
                     state.scores = s.scores || {};
+                    state.lastSlideData = s.slideData || null;
                     ui.applyState();
 
                     if (s.view === 'poll' && s.pollActive) {
@@ -5462,9 +5471,16 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                         ui.dismissWelcomeIfPresent();
                     }
 
-                    // Ensure timer overlay is dismissed if timer is inactive in sync state
-                    if (!s.timerActive) {
-                        const tOverlay = document.getElementById('timer-overlay');
+                    // Hydrate or dismiss timer overlay based on trainer's active timer state
+                    const tOverlay = document.getElementById('timer-overlay');
+                    if (s.timerActive) {
+                        if (tOverlay) {
+                            tOverlay.style.display = 'flex';
+                            if (s.timerText) tOverlay.innerText = s.timerText;
+                            tOverlay.style.color = '';
+                        }
+                        ui.dismissWelcomeIfPresent();
+                    } else {
                         if (tOverlay) {
                             tOverlay.style.display = 'none';
                             tOverlay.innerText = '00:00';
