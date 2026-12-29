@@ -1,0 +1,28 @@
+/* src/core/themes.css — Tokens partilhados dos temas Futuro Digital */
+:root {
+    --fd-font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --fd-font-display: 'Montserrat', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --fd-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Tema Original (default) */
+    --fd-bg-1: #FFEA70;
+    --fd-bg-2: #FFC107;
+    --fd-accent: #FF6F00;
+    --fd-ink: #111111;
+}
+
+body.scheme2 {
+    /* Tema Digital */
+    --fd-bg-1: #E3F2FD;
+    --fd-bg-2: #64B5F6;
+    --fd-accent: #6A1B9A;
+    --fd-ink: #0F172A;
+}
+
+body.scheme3 {
+    /* Tema Energia */
+    --fd-bg-1: #FFF59D;
+    --fd-bg-2: #A5D6A7;
+    --fd-accent: #D32F2F;
+    --fd-ink: #111111;
+}

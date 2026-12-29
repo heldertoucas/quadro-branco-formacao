@@ -1,10 +1,14 @@
 {
   "scripts": {
+    "build": "node tools/build.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "node --test tests/e2e/*.test.mjs"
   },
   "dependencies": {
     "playwright": "^1.65.1"
   },
-  "packageManager": "pnpm@12.8.2"
+  "packageManager": "pnpm@12.8.2",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
 }
