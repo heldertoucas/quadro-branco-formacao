@@ -1075,7 +1075,7 @@ function createBaseSandbox({
 }
 
 export function loadQuadroBranco(options = {}) {
-    const htmlPath = path.join(REPO_ROOT, 'index.html');
+    const htmlPath = path.join(REPO_ROOT, 'legacy', 'index.html');
     const html = fs.readFileSync(htmlPath, 'utf8');
     const env = createBaseSandbox(options);
     env.document.body.innerHTML = extractBodyHtml(html);
@@ -1099,7 +1099,7 @@ export function loadQuadroBranco(options = {}) {
 }
 
 export function loadFuturoDigital(options = {}) {
-    const htmlPath = path.join(REPO_ROOT, 'futuro-digital.html');
+    const htmlPath = path.join(REPO_ROOT, 'legacy', 'futuro-digital.html');
     const html = fs.readFileSync(htmlPath, 'utf8');
     const env = createBaseSandbox(options);
     env.document.body.innerHTML = extractBodyHtml(html);
@@ -1134,7 +1134,7 @@ export function loadFuturoDigital(options = {}) {
 }
 
 export function loadMultifile(options = {}) {
-    const dir = path.join(REPO_ROOT, 'proj-multifile');
+    const dir = path.join(REPO_ROOT, 'legacy', 'proj-multifile');
     const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
     const env = createBaseSandbox(options);
     env.document.body.innerHTML = extractBodyHtml(html);

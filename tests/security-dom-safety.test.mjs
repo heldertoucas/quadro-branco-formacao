@@ -249,7 +249,7 @@ describe('Pillar 3: Security, DOM Safety & Portuguese Diacritics', () => {
 
     describe('Static HTML Structural Integrity & Offline Asset Verification', () => {
         it('verifies clean HTML termination, unique DOM IDs, and no literal template placeholders', () => {
-            for (const file of ['index.html', 'futuro-digital.html', 'webcam-studio.html']) {
+            for (const file of ['legacy/index.html', 'legacy/futuro-digital.html', 'legacy/webcam-studio.html']) {
                 const raw = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
                 assert.match(raw.trimEnd(), /<\/html>$/i, `${file} must end cleanly with </html>`);
 
@@ -272,11 +272,11 @@ describe('Pillar 3: Security, DOM Safety & Portuguese Diacritics', () => {
             const env = loadQuadroBranco();
             for (const [key, relPath] of Object.entries(env.SOUNDS)) {
                 assert.ok(!/^https?:\/\//i.test(relPath), `SOUNDS.${key} must be local offline path, got: ${relPath}`);
-                const abs = path.join(REPO_ROOT, relPath);
+                const abs = path.join(REPO_ROOT, 'legacy', 'sounds', relPath);
                 assert.equal(fs.existsSync(abs), true, `Missing local audio asset for SOUNDS.${key}: ${relPath}`);
             }
 
-            const renderCfg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'render-config.json'), 'utf8'));
+            const renderCfg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'legacy', 'render-video', 'render-config.json'), 'utf8'));
             assert.ok(renderCfg.output && renderCfg.output.width > 0 && renderCfg.output.height > 0 && renderCfg.output.fps > 0);
             assert.ok(Array.isArray(renderCfg.timeline) && renderCfg.timeline.length > 0);
             for (const step of renderCfg.timeline) {

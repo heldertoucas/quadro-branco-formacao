@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
+const LEGACY_ROOT = path.resolve(__dirname, '..', '..', 'legacy');
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -30,13 +30,22 @@ function startStaticServer() {
         try {
             const urlPath = new URL(req.url, 'http://127.0.0.1').pathname;
             const relPath = urlPath === '/' ? 'index.html' : decodeURIComponent(urlPath.replace(/^\/+/, ''));
-            const fullPath = path.resolve(REPO_ROOT, relPath);
-            if (!fullPath.startsWith(REPO_ROOT)) {
+            const fullPath = path.resolve(LEGACY_ROOT, relPath);
+            if (!fullPath.startsWith(LEGACY_ROOT)) {
                 res.writeHead(403);
                 res.end('Forbidden');
                 return;
             }
-            const data = await fs.readFile(fullPath);
+            let data;
+            try {
+                data = await fs.readFile(fullPath);
+            } catch (err) {
+                if (relPath.endsWith('.mp3')) {
+                    data = await fs.readFile(path.resolve(LEGACY_ROOT, 'sounds', path.basename(relPath)));
+                } else {
+                    throw err;
+                }
+            }
             const ext = path.extname(fullPath).toLowerCase();
             res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
             res.end(data);

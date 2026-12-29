@@ -1,8 +1,13 @@
-# Código e Capturas Legadas (Temporário)
+# Código e Ativos Legados (Temporário)
 
-Esta pasta guarda temporariamente as versões anteriores e capturas de depuração/propostas enquanto a nova arquitetura modular (`src/`, `assets/`, `tools/`, `dist/`) é validada em utilização real:
+Esta pasta concentra temporariamente tudo o que **não pertence à nova arquitetura modular (v2)** (`src/`, `assets/`, `tools/`, `tests/`, `dist/`), sem apagar nenhum ficheiro:
 
-- `v1/` a `v5/`: versões anteriores (`legacy_v1` a `legacy_v5`).
-- `debug-screenshots/`: capturas `.png` de depuração e propostas visuais antigas que estavam soltas na raiz.
+- `v1/` a `v5/`: versões históricas anteriores (`legacy_v1` a `legacy_v5`).
+- `index.html`, `futuro-digital.html`, `futuro-digital-broll.html`, `test_transform.html`: ficheiros HTML antigos da raiz.
+- `webcam-studio.html`, `webcam-pip.html`: utilitários de webcam ainda não migrados.
+- `proj-multifile/`, `proj-multifile-v2/`, `proj-screenshot/`: tentativas modulares e capturas anteriores.
+- `render-video/`: `render-video.js`, `render-*.json` e `render.ps1`.
+- `sounds/`: cópias `.mp3` antigas da raiz (os ficheiros ativos vivem agora em `assets/sounds/`).
+- `img/`, `mockups/`, `archive/`, `debug-screenshots/`: imagens, maquetes, arquivos antigos e 38 capturas `.png` de depuração.
 
-Os ficheiros da raiz (`index.html`, `futuro-digital.html`, `futuro-digital-broll.html`, `proj-multifile/`, `proj-multifile-v2/`, `webcam-studio.html`, `webcam-pip.html` e `.mp3`) permanecem intactos temporariamente para manter paridade total com os testes antigos e com o renderizador de vídeo.
+Os testes antigos em `tests/` foram atualizados para ler a partir de `legacy/` enquanto a paridade completa é mantida.
