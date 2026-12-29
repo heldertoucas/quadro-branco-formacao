@@ -31,6 +31,8 @@ export function createTimerFeature({ state, ui, modal, audio }) {
                 el.innerText = '00:00';
                 el.style.color = '';
             }
+            const btn = document.getElementById('btn-timer');
+            if (btn) btn.classList.remove('active');
             if (clearBroadcast && state.channel) {
                 state.channel.postMessage({ type: 'timer_clear' });
             }
@@ -47,6 +49,8 @@ export function createTimerFeature({ state, ui, modal, audio }) {
             if (!el) return;
             el.style.display = document.body.classList.contains('projector-mode') ? 'flex' : 'block';
             el.style.color = '';
+            const btn = document.getElementById('btn-timer');
+            if (btn) btn.classList.add('active');
 
             const update = () => {
                 const txt = `${Math.floor(time / 60).toString().padStart(2, '0')}:${(time % 60).toString().padStart(2, '0')}`;
@@ -80,6 +84,8 @@ export function createTimerFeature({ state, ui, modal, audio }) {
                     }
                     this.finishTimeout = setTimeout(() => {
                         el.style.display = 'none';
+                        const btn = document.getElementById('btn-timer');
+                        if (btn) btn.classList.remove('active');
                         ui.updateProjectorClockVisibility();
                     }, 5000);
                 }

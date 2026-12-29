@@ -27,6 +27,8 @@ export function createScoreFeature({ state, ui, modal, audio, icons, getFeatures
             if (state.view === 'score') {
                 getFeatures().setView('text', '');
             }
+            const scoreBtn = document.getElementById('btn-score');
+            if (scoreBtn) scoreBtn.classList.remove('active');
             ui.updateProjectorClockVisibility();
             state.saveSession();
             getApp().broadcastState();
@@ -34,6 +36,12 @@ export function createScoreFeature({ state, ui, modal, audio, icons, getFeatures
         build(n, isSync = false) {
             ui.dismissWelcomeIfPresent();
             state.view = 'score';
+            const scoreBtn = document.getElementById('btn-score');
+            if (scoreBtn) scoreBtn.classList.add('active');
+            const pollBtn = document.getElementById('btn-poll');
+            if (pollBtn) pollBtn.classList.remove('active');
+            const qrBtn = document.getElementById('btn-qr');
+            if (qrBtn) qrBtn.classList.remove('active');
             ui.els.mainText.classList.remove('visible', 'rich-content');
             ui.els.mainText.style.display = 'none';
             const pDisp = document.getElementById('poll-display');

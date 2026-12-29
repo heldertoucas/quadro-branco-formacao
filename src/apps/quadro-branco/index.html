@@ -951,7 +951,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
             color: white !important;
             border: 1.5px solid white !important;
             opacity: 1 !important;
-            box-shadow: 0 0 16px var(--accent-color);
+            box-shadow: 0 0 18px var(--accent-color), 0 0 8px rgba(255, 255, 255, 0.55);
             transform: translateY(-1px);
         }
 
@@ -2796,14 +2796,14 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
             </button>
             <div class="separator"></div>
 
-            <button class="tool-btn" data-qb-click="timer.setup" title="Definir tempo">
+            <button id="btn-timer" class="tool-btn" data-qb-click="timer.setup" title="Definir tempo">
                 <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                 </svg>
             </button>
 
-            <button class="tool-btn" data-qb-click="score.setup" title="Placar">
+            <button id="btn-score" class="tool-btn" data-qb-click="score.setup" title="Placar">
                 <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
                     <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
@@ -2815,7 +2815,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                 <span>Placar</span>
             </button>
 
-            <button class="tool-btn" data-qb-click="poll.setup" title="Votação">
+            <button id="btn-poll" class="tool-btn" data-qb-click="poll.setup" title="Votação">
                 <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 20v-6M6 20V10M18 20V4"></path>
                 </svg>
@@ -2865,7 +2865,7 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
                 </svg>
             </button>
 
-            <button class="tool-btn" data-qb-click="qr.toggle" title="Criar QR Code">
+            <button id="btn-qr" class="tool-btn" data-qb-click="qr.toggle" title="Criar QR Code">
                 <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                     <rect width="5" height="5" x="3" y="3" rx="1"></rect>
                     <rect width="5" height="5" x="16" y="3" rx="1"></rect>
@@ -4256,6 +4256,12 @@ Based on jsqrencode | (C) 2010 tz@execpc.com | GPL v3 License
 
                 if (features.dice && features.dice.updateButton) features.dice.updateButton();
                 if (features.picker && features.picker.updateButton) features.picker.updateButton();
+                const btnScore = document.getElementById('btn-score');
+                if (btnScore) btnScore.classList.toggle('active', mode === 'score');
+                const btnPoll = document.getElementById('btn-poll');
+                if (btnPoll) btnPoll.classList.toggle('active', mode === 'poll');
+                const btnQr = document.getElementById('btn-qr');
+                if (btnQr) btnQr.classList.toggle('active', mode === 'qr');
 
                 if (mode !== 'text' || (data && data !== "Olá, vamos começar?" && data !== "Olá! Vamos começar?")) {
                     ui.dismissWelcomeIfPresent();

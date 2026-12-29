@@ -66,6 +66,12 @@ export function createPollFeature({ state, ui, modal, audio, getApp }) {
             }
             this.active = true;
             state.view = 'poll';
+            const pollBtn = document.getElementById('btn-poll');
+            if (pollBtn) pollBtn.classList.add('active');
+            const scoreBtn = document.getElementById('btn-score');
+            if (scoreBtn) scoreBtn.classList.remove('active');
+            const qrBtn = document.getElementById('btn-qr');
+            if (qrBtn) qrBtn.classList.remove('active');
 
             ui.els.mainText.innerText = '';
             ui.els.mainText.classList.remove('visible', 'rich-content');
@@ -176,6 +182,8 @@ export function createPollFeature({ state, ui, modal, audio, getApp }) {
                 this._keyHandler = null;
             }
             if (state.view === 'poll') state.view = 'text';
+            const pollBtn = document.getElementById('btn-poll');
+            if (pollBtn) pollBtn.classList.remove('active');
             try { localStorage.removeItem('qb_session_poll'); } catch { /* noop */ }
             state.saveSession();
             getApp().broadcastState();
